@@ -5,44 +5,64 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { colors, radius, spacing } from '../theme';
 import { useUserStore } from '../features/profile/store';
+import { useGoalStore } from '../features/goals/store';
+import { useTransactionStore } from '../features/transactions/store';
 
 const walletImage = require('../../assets/images/wallet.png');
-const dashboardRoutes = ['/dashboard', '/transactions', '/goals', '/statistics'] as const;
-
-async function preloadDashboardRoutes() {
-    await Promise.all(dashboardRoutes.map((route) => router.prefetch(route)));
-}
 
 export default function WelcomeScreen() {
-    const name = useUserStore((state) => state.name);
     const hydrate = useUserStore((state) => state.hydrate);
     const saveName = useUserStore((state) => state.saveName);
     const [ready, setReady] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const entering = useRef(false);
     const [showNameForm, setShowNameForm] = useState(false);
     const [draftName, setDraftName] = useState('');
     const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
     useEffect(() => {
-        void Promise.all([hydrate(), Image.loadAsync(walletImage)]).finally(() => setReady(true));
+        void Promise.allSettled([hydrate(), Image.loadAsync(walletImage)]).then(([profile]) => {
+            setFailed(profile.status === 'rejected');
+            setReady(true);
+        });
     }, [hydrate]);
-
-    const enter = useCallback(async () => {
-        if (name) {
-            setLoading(true);
-            await preloadDashboardRoutes();
-            router.replace('/dashboard');
-        } else setShowNameForm(true);
-    }, [name]);
 
     const continueToDashboard = useCallback(async () => {
         const cleanName = draftName.trim();
-        if (!cleanName) return;
+        if (entering.current || (showNameForm && !cleanName)) return;
+        entering.current = true;
+        setFailed(false);
+        const profile = useUserStore.getState();
+        if (!showNameForm && profile.hydrated && !profile.name) {
+            setShowNameForm(true);
+            entering.current = false;
+            return;
+        }
         setLoading(true);
-        await saveName(cleanName);
-        await preloadDashboardRoutes();
-        router.replace('/dashboard');
-    }, [draftName, saveName]);
+        try {
+            if (!profile.hydrated && !(await hydrate())) {
+                setShowNameForm(true);
+                setLoading(false);
+                entering.current = false;
+                return;
+            }
+            if (showNameForm && cleanName !== profile.name) await saveName(cleanName);
+            await Promise.all([
+                useTransactionStore.getState().hydrate(),
+                useGoalStore.getState().hydrate(),
+            ]);
+            // Ambos stores registran los errores de lectura en su estado.
+            if (useTransactionStore.getState().status !== 'ready' || useGoalStore.getState().status !== 'ready') {
+                throw new Error('Datos financieros no disponibles');
+            }
+            router.replace('/dashboard');
+        } catch {
+            entering.current = false;
+            setLoading(false);
+            setFailed(true);
+        }
+    }, [draftName, hydrate, saveName, showNameForm]);
 
     if (!ready || loading) {
         return <LoadingScreen />;
@@ -56,13 +76,14 @@ export default function WelcomeScreen() {
                 <Image source={walletImage} contentFit="contain" cachePolicy="memory-disk" style={styles.wallet} accessibilityLabel="Billetera WalletFlow" />
                 <Text style={styles.title}>Wallet<Text style={styles.accent}>Flow</Text></Text>
                 <Text style={styles.subtitle}>Tus finanzas, bajo control</Text>
+                {failed && <Text accessibilityRole="alert" style={[styles.subtitle, { color: colors.error }]}>No se pudo continuar. Inténtalo de nuevo.</Text>}
                 {showNameForm ? (
                     <View style={styles.form}>
                         <Text style={styles.question}>¿Cómo quieres que te llamemos?</Text>
                         <TextInput value={draftName} onChangeText={setDraftName} placeholder="Tu nombre" placeholderTextColor={colors.textSecondary} autoFocus autoCapitalize="words" returnKeyType="done" onSubmitEditing={() => void continueToDashboard()} style={styles.input} />
                         <Pressable onPress={() => void continueToDashboard()} style={styles.button} accessibilityRole="button"><Text style={styles.buttonText}>Continuar</Text></Pressable>
                     </View>
-                ) : <Pressable onPress={() => void enter()} style={styles.button} accessibilityRole="button"><Text style={styles.buttonText}>Entrar</Text></Pressable>}
+                ) : <Pressable onPress={() => void continueToDashboard()} style={styles.button} accessibilityRole="button"><Text style={styles.buttonText}>Entrar</Text></Pressable>}
               </ScrollView>
             </KeyboardAvoidingView>
         </LinearGradient>

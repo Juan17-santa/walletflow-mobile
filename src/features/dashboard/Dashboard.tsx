@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChartNoAxesColumnIncreasing, Wallet } fro
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '@/theme';
 import { useUserStore } from '../profile/store';
+import { useReserved } from '../goals/store';
 import { amountTextProps, FinanceButton, FinancePage, TransactionStatus, styles as shared } from '../transactions/components/FinanceUI';
 import { TransactionForm, type Editor } from '../transactions/components/TransactionForm';
 import { TransactionRow } from '../transactions/components/TransactionRow';
@@ -24,6 +25,8 @@ export default function Dashboard() {
     }, []));
 
     const totals = useMemo(() => summarize(items, month), [items, month]);
+    const reserved = useReserved();
+    const free = ready && reserved !== null ? totals.balance - reserved : null;
     const recent = items.slice(0, 5);
 
     return (
@@ -42,16 +45,30 @@ export default function Dashboard() {
                         </Pressable>
                     )}
                 </View>
-                <View style={[shared.card, shared.row, styles.balance]}>
-                    <View style={styles.balanceDetails}>
-                        <Text style={styles.balanceLabel}>Saldo disponible</Text>
-                        <Text {...amountTextProps} style={[styles.balanceAmount,
-                            ready && totals.balance > 0 && { color: colors.success },
-                            ready && totals.balance < 0 && { color: colors.error },
-                        ]}>{ready ? formatCOP(totals.balance) : '—'}</Text>
-                        <Text style={shared.muted}>COP</Text>
+                <View style={[shared.card, styles.balance]}>
+                    <View style={shared.row}>
+                        <View style={styles.balanceDetails}>
+                            <Text style={styles.balanceLabel}>Saldo total</Text>
+                            <Text {...amountTextProps} style={[styles.balanceAmount,
+                                ready && totals.balance > 0 && { color: colors.success },
+                                ready && totals.balance < 0 && { color: colors.error },
+                            ]}>{ready ? formatCOP(totals.balance) : '—'}</Text>
+                            <Text style={shared.muted}>COP</Text>
+                        </View>
+                        <Wallet size={42} color={colors.primary} />
                     </View>
-                    <Wallet size={42} color={colors.primary} />
+                    <View style={[shared.row, styles.breakdown]}>
+                        <View style={styles.balanceDetails}>
+                            <Text style={shared.muted}>En metas</Text>
+                            <Text {...amountTextProps} style={styles.figure}>{reserved === null ? '—' : formatCOP(reserved)}</Text>
+                        </View>
+                        <View style={styles.balanceDetails}>
+                            <Text style={shared.muted}>Saldo libre</Text>
+                            <Text {...amountTextProps} style={[styles.figure, free !== null && free < 0 && shared.error]}>
+                                {free === null ? '—' : formatCOP(free)}
+                            </Text>
+                        </View>
+                    </View>
                 </View>
                 <View style={styles.summary}>
                     <SummaryCard title="Ingresos del mes" amount={ready ? totals.income : null} />
@@ -98,7 +115,9 @@ const styles = StyleSheet.create({
     brand: { color: colors.text, fontSize: 18, fontWeight: '700' },
     greeting: { color: colors.text, fontSize: 15 },
     avatar: { width: 48, height: 48, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-    balance: { padding: 20, borderRadius: radius.lg, backgroundColor: colors.surfaceLight },
+    balance: { padding: 20, borderRadius: radius.lg, backgroundColor: colors.surfaceLight, gap: spacing.sm },
+    breakdown: { width: '100%', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
+    figure: { color: colors.text, fontSize: 16, fontWeight: '700' },
     balanceDetails: { flex: 1, minWidth: 0, gap: spacing.xs },
     balanceLabel: { color: colors.text, fontSize: 17, fontWeight: '700' },
     balanceAmount: { color: '#FFFFFF', fontSize: 36, fontWeight: '800' },

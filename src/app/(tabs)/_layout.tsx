@@ -4,7 +4,7 @@ import {
     ChartNoAxesColumn,
     House,
     Settings,
-    Target,
+    CircleCheck,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme';
@@ -75,7 +75,7 @@ export default function TabsLayout() {
                 options={{
                     title: 'Metas',
                     tabBarIcon: ({ color, size }) => (
-                        <Target color={color} size={size} />
+                        <CircleCheck color={color} size={size} />
                     ),
                 }}
             />

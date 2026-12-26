@@ -5,15 +5,11 @@ import { colors, radius, spacing } from '@/theme';
 import { categories, categoryIds, type CategoryId } from '../categories';
 import { dateKey, dayLabel, formatCOP, parseAmount, validateTransaction, type Transaction, type TransactionType } from '../model';
 import { useTransactionStore } from '../store';
+import { AmountInput } from './AmountInput';
 import { Calendar } from './Calendar';
 import { FinanceButton, FinanceModal, styles as shared } from './FinanceUI';
 
 export type Editor = 'new' | Transaction | null;
-
-function displayAmount(value: string) {
-    if (!/^\d+$/.test(value)) return value;
-    return '$ ' + value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
 
 export function TransactionForm({ item, onClose }: { item: Editor; onClose: () => void }) {
     if (item === null) return null;
@@ -113,18 +109,7 @@ function EditorForm({ item, onClose }: { item?: Transaction; onClose: () => void
                         </View>
                         <View style={styles.fieldGroup}>
                             <Text style={styles.label}>Monto en COP</Text>
-                            <TextInput accessibilityLabel="Monto en COP" inputMode="numeric" editable={!busy} value={displayAmount(amount)}
-                                onChangeText={(value) => {
-                                    const clean = value.replace(/^\$\s*/, '').trim();
-                                    const previous = displayAmount(amount);
-                                    const editingGroups = previous.startsWith('$ ') && value.startsWith('$ ') &&
-                                        Math.abs(previous.length - value.length) === 1 &&
-                                        clean.split('.').length <= previous.split('.').length;
-                                    const valid = /^[\d.]*$/.test(clean) && (editingGroups || !Number.isNaN(parseAmount(clean)));
-                                    setAmount(valid ? clean.replaceAll('.', '') : clean);
-                                    setError('');
-                                }}
-                                placeholder="0" placeholderTextColor={colors.textSecondary} style={[shared.card, shared.field]} />
+                            <AmountInput amount={amount} busy={busy} onChange={value => { setAmount(value); setError(''); }} />
                         </View>
                         <View style={styles.fieldGroup}>
                             <Text style={styles.label}>Categoría</Text>
