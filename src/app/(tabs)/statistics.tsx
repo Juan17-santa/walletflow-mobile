@@ -1,10 +1,1 @@
-import ScreenPlaceholder from '../../components/ScreenPlaceholder';
-
-export default function StatisticsScreen() {
-    return (
-        <ScreenPlaceholder
-            title="Estadísticas"
-            description="Comprende tus movimientos financieros."
-        />
-    );
-}
+export { default } from '../../features/statistics/Statistics';
