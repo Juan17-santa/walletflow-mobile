@@ -1,0 +1,74 @@
+import { create } from 'zustand';
+import { sortTransactions, validateTransaction, type Transaction, type TransactionDraft } from './model';
+import { readTransactions, writeTransactions } from './storage';
+
+interface TransactionState {
+    items: Transaction[];
+    status: 'loading' | 'ready' | 'error';
+    historyRevision: number;
+    requestAll: () => void;
+    hydrate: () => Promise<void>;
+    save: (draft: TransactionDraft, id?: string) => Promise<void>;
+    remove: (id: string) => Promise<void>;
+}
+
+export const useTransactionStore = create<TransactionState>((set, get) => {
+    let hydration: Promise<void> | undefined;
+    let writes = Promise.resolve();
+
+    function commit(update: (items: Transaction[]) => Transaction[]) {
+        const operation = writes.then(async () => {
+            if (get().status !== 'ready') throw new Error('Los movimientos aún no están disponibles.');
+            const items = update(get().items);
+            await writeTransactions(items);
+            set({ items });
+        });
+        writes = operation.catch(() => {});
+        return operation;
+    }
+
+    return {
+        items: [],
+        status: 'loading',
+        historyRevision: 0,
+        requestAll: () => set((state) => ({ historyRevision: state.historyRevision + 1 })),
+        hydrate: () => {
+            if (get().status === 'ready') return Promise.resolve();
+            if (hydration) return hydration;
+            set({ status: 'loading' });
+            hydration = readTransactions()
+                .then((items) => set({ items: sortTransactions(items), status: 'ready' }))
+                .catch(() => set({ status: 'error' }))
+                .finally(() => { hydration = undefined; });
+            return hydration;
+        },
+        save: (draft, id) => commit((items) => {
+            const error = validateTransaction(draft);
+            if (error) throw new Error(error);
+
+            const timestamp = new Date().toISOString();
+            const previous = id ? items.find((item) => item.id === id) : undefined;
+            if (id && !previous) throw new Error('El movimiento ya no existe.');
+
+            let newId = previous?.id ?? Date.now().toString(36);
+            if (!previous) {
+                const prefix = newId;
+                let suffix = 0;
+                while (items.some((item) => item.id === newId)) {
+                    newId = `${prefix}-${++suffix}`;
+                }
+            }
+
+            const item = {
+                ...draft,
+                description: draft.description.trim(),
+                id: newId,
+                createdAt: previous?.createdAt ?? timestamp,
+                updatedAt: timestamp,
+            };
+
+            return sortTransactions([...items.filter((record) => record.id !== item.id), item]);
+        }),
+        remove: (id) => commit((items) => items.filter((item) => item.id !== id)),
+    };
+});

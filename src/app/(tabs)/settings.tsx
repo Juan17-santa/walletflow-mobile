@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Keyboard, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
@@ -8,20 +8,16 @@ import { colors, radius, spacing } from '../../theme';
 
 export default function SettingsScreen() {
     const name = useUserStore((state) => state.name);
-    const hydrated = useUserStore((state) => state.hydrated);
     const saveName = useUserStore((state) => state.saveName);
     const clearName = useUserStore((state) => state.clearName);
-    const [draftName, setDraftName] = useState('');
+    const [draft, setDraft] = useState<{ source: string | null; value: string }>();
+    const draftName = draft?.source === name ? draft.value : name ?? '';
     const [saved, setSaved] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [pending, setPending] = useState<'save' | 'delete' | null>(null);
     const [error, setError] = useState<string | null>(null);
     const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const focusVersion = useRef(0);
-
-    useEffect(() => {
-        if (hydrated) setDraftName(name ?? '');
-    }, [hydrated, name]);
 
     const clearSavedMessage = useCallback(() => {
         if (savedTimer.current !== null) {
@@ -52,6 +48,7 @@ export default function SettingsScreen() {
             await saveName(draftName);
             if (focusVersion.current !== currentFocus) return;
 
+            setDraft(undefined);
             setSaved(true);
             savedTimer.current = setTimeout(() => {
                 savedTimer.current = null;
@@ -98,7 +95,7 @@ export default function SettingsScreen() {
                 accessibilityLabel="Tu nombre"
                 value={draftName}
                 onChangeText={(value) => {
-                    setDraftName(value);
+                    setDraft({ source: name, value });
                     clearSavedMessage();
                     setError(null);
                 }}
@@ -127,7 +124,7 @@ export default function SettingsScreen() {
                 }}
                 style={[styles.button, styles.deleteButton, styles.deleteAction]}
             >
-                <Trash2 size={19} color="#FFFFFF" accessible={false} />
+                <Trash2 size={19} color="#FFFFFF" aria-hidden />
                 <Text style={styles.whiteButtonText}>Eliminar nombre</Text>
             </Pressable>
             <Modal transparent visible={confirming} onRequestClose={closeConfirmation}>
