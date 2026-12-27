@@ -60,11 +60,19 @@ export function Comparison({ period, series }: { period: Period; series: Report[
 const circumference = 2 * Math.PI * 88;
 const percent = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 });
 
+function segmentAngles(breakdown: Report['breakdown']) {
+    const angles = [-90];
+    for (const { share } of breakdown) {
+        angles.push(angles[angles.length - 1] + share * 360);
+    }
+    return angles;
+}
+
 export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'expense'>) {
     const colors = useColors();
     const styles = useStyles();
     const ui = useFinanceStyles();
-    let angle = -90;
+    const angles = segmentAngles(breakdown);
     return (
         <View style={[ui.card, ui.notice]}>
             <Text style={ui.heading}>Gastos por categoría</Text>
@@ -72,15 +80,11 @@ export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'exp
                 <>
                     <View style={styles.ring}>
                         <Svg width="100%" height="100%" viewBox="0 0 200 200">
-                            {breakdown.map(({ id, share, color }) => {
-                                const start = angle;
-                                angle += share * 360;
-                                return (
-                                    <Circle key={id} cx={100} cy={100} r={88} fill="none" stroke={tint(color, colors)} strokeWidth={22}
-                                        transform={`rotate(${start} 100 100)`}
-                                        strokeDasharray={share === 1 ? undefined : [share * circumference, circumference]} />
-                                );
-                            })}
+                            {breakdown.map(({ id, share, color }, index) => (
+                                <Circle key={id} cx={100} cy={100} r={88} fill="none" stroke={tint(color, colors)} strokeWidth={22}
+                                    transform={`rotate(${angles[index]} 100 100)`}
+                                    strokeDasharray={share === 1 ? undefined : [share * circumference, circumference]} />
+                            ))}
                         </Svg>
                         <View style={styles.center}>
                             <Text style={ui.muted}>Total gastos</Text>

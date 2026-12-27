@@ -18,6 +18,7 @@ export default function WelcomeScreen() {
     const [ready, setReady] = useState(false);
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
+    const readError = useTransactionStore(state => state.readError);
     const entering = useRef(false);
     const [showNameForm, setShowNameForm] = useState(false);
     const [draftName, setDraftName] = useState('');
@@ -78,7 +79,7 @@ export default function WelcomeScreen() {
                 <Image source={walletImage} contentFit="contain" cachePolicy="memory-disk" style={styles.wallet} accessibilityLabel="Billetera WalletFlow" />
                 <Text style={styles.title}>Wallet<Text style={styles.accent}>Flow</Text></Text>
                 <Text style={styles.subtitle}>Tus finanzas, bajo control</Text>
-                {failed && <Text accessibilityRole="alert" style={[styles.subtitle, { color: colors.error }]}>No se pudo continuar. Inténtalo de nuevo.</Text>}
+                {failed && <Text accessibilityRole="alert" style={[styles.subtitle, { color: colors.error }]}>{readError ?? 'No se pudo continuar. Inténtalo de nuevo.'}</Text>}
                 {showNameForm ? (
                     <View style={styles.form}>
                         <Text style={styles.question}>¿Cómo quieres que te llamemos?</Text>

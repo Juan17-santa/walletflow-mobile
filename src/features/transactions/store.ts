@@ -2,10 +2,11 @@ import { track } from '../settings/operations';
 import { usePreferences } from '../settings/preferences';
 import { create } from 'zustand';
 import { sortTransactions, validateTransaction, type Transaction, type TransactionDraft } from './model';
-import { readTransactions, writeTransactions } from './storage';
+import { InvalidHistory, readTransactions, writeTransactions } from './storage';
 
 interface TransactionState {
     items: Transaction[];
+    readError: string | null;
     status: 'loading' | 'ready' | 'error';
     historyRevision: number;
     requestAll: () => void;
@@ -31,16 +32,22 @@ export const useTransactionStore = create<TransactionState>((set, get) => {
 
     return {
         items: [],
+        readError: null,
         status: 'loading',
         historyRevision: 0,
         requestAll: () => set((state) => ({ historyRevision: state.historyRevision + 1 })),
         hydrate: () => {
             if (get().status === 'ready') return Promise.resolve();
             if (hydration) return hydration;
-            set({ status: 'loading' });
+            set({ status: 'loading', readError: null });
             hydration = track(() => readTransactions()
                 .then((items) => set({ items: sortTransactions(items), status: 'ready' }))
-                .catch(() => set({ status: 'error' })))
+                .catch(error => set({
+                    status: 'error',
+                    readError: error instanceof InvalidHistory
+                        ? error.message + ' El historial se conserva sin cambios. Reintenta la lectura.'
+                        : 'No se pudieron leer los movimientos. Inténtalo de nuevo.',
+                })))
                 .finally(() => { hydration = undefined; });
             return hydration;
         },

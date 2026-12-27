@@ -79,6 +79,7 @@ export function TransactionStatus({ empty }: { empty: string }) {
     const colors = useColors();
     const styles = useFinanceStyles();
     const status = useTransactionStore((state) => state.status);
+    const readError = useTransactionStore(state => state.readError);
     const hydrate = useTransactionStore((state) => state.hydrate);
 
     if (status === 'loading') return <ActivityIndicator color={colors.primary} accessibilityLabel="Cargando movimientos" />;
@@ -86,7 +87,7 @@ export function TransactionStatus({ empty }: { empty: string }) {
     return (
         <View style={[styles.card, styles.notice]}>
             <Text style={styles.muted} accessibilityLiveRegion="polite">
-                {status === 'error' ? 'No se pudieron cargar los movimientos.' : empty}
+                {status === 'error' ? readError : empty}
             </Text>
             {status === 'error' && <FinanceButton label="Reintentar" variant="secondary" onPress={() => void hydrate()} />}
         </View>

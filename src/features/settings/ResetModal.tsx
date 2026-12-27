@@ -4,7 +4,7 @@ import { TriangleAlert } from 'lucide-react-native';
 import { ScrollView, Text, TextInput } from 'react-native';
 import { spacing, useColors } from '@/theme';
 import { FinanceButton, FinanceModal, useFinanceStyles } from '../transactions/components/FinanceUI';
-import { resetApplication } from './reset';
+import { RecoveryError, resetApplication } from './reset';
 
 function confirmationCode() {
     const pick = (chars: string) => chars[Math.floor(Math.random() * chars.length)];
@@ -16,7 +16,7 @@ export function ResetModal({ onClose }: { onClose: () => void }) {
     const [code] = useState(confirmationCode);
     const [value, setValue] = useState('');
     const [busy, setBusy] = useState(false);
-    const [failed, setFailed] = useState(false);
+    const [error, setError] = useState('');
     const lock = useRef(false);
     const colors = useColors();
     const ui = useFinanceStyles();
@@ -25,13 +25,13 @@ export function ResetModal({ onClose }: { onClose: () => void }) {
         if (lock.current || value !== code) return;
         lock.current = true;
         setBusy(true);
-        setFailed(false);
+        setError('');
         try {
             await resetApplication();
             onClose();
             router.replace('/');
-        } catch {
-            setFailed(true);
+        } catch (issue) {
+            setError(issue instanceof RecoveryError ? issue.message : 'No se pudo completar el restablecimiento. Revisa tus datos antes de reintentar.');
             setBusy(false);
             lock.current = false;
         }
@@ -47,7 +47,7 @@ export function ResetModal({ onClose }: { onClose: () => void }) {
                 <Text style={[ui.heading, { letterSpacing: 4, textAlign: 'center' }]}>{code}</Text>
                 <TextInput accessibilityLabel="Código de confirmación" autoCapitalize="none" autoCorrect={false}
                     editable={!busy} maxLength={code.length} value={value} onChangeText={setValue} style={[ui.card, ui.field]} />
-                {failed && <Text accessibilityRole="alert" style={ui.error}>No se pudo completar el restablecimiento. Revisa tus datos antes de reintentar.</Text>}
+                {!!error && <Text accessibilityRole="alert" style={ui.error}>{error}</Text>}
                 <FinanceButton label="Restablecer aplicación" variant="danger" disabled={busy || value !== code} onPress={() => void confirm()} />
                 <FinanceButton label="Cancelar" variant="secondary" disabled={busy} onPress={onClose} />
             </ScrollView>
