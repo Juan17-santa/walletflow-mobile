@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '../theme';
+import { themed, spacing } from '../theme';
 
 interface Props {
     title: string;
@@ -11,6 +11,7 @@ export default function ScreenPlaceholder({
     title,
     description,
 }: Props) {
+    const styles = useStyles();
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <Text style={styles.title}>{title}</Text>
@@ -19,7 +20,7 @@ export default function ScreenPlaceholder({
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,
@@ -38,4 +39,4 @@ const styles = StyleSheet.create({
         marginTop: spacing.sm,
         textAlign: 'center',
     },
-});
+}));

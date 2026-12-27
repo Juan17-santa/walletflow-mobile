@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { colors, radius, spacing } from '../theme';
+import { useColors, themed, radius, spacing } from '../theme';
 import { useUserStore } from '../features/profile/store';
 import { useGoalStore } from '../features/goals/store';
 import { useTransactionStore } from '../features/transactions/store';
@@ -11,6 +11,8 @@ import { useTransactionStore } from '../features/transactions/store';
 const walletImage = require('../../assets/images/wallet.png');
 
 export default function WelcomeScreen() {
+    const colors = useColors();
+    const styles = useStyles();
     const hydrate = useUserStore((state) => state.hydrate);
     const saveName = useUserStore((state) => state.saveName);
     const [ready, setReady] = useState(false);
@@ -91,12 +93,14 @@ export default function WelcomeScreen() {
 }
 
 function LoadingScreen() {
+    const colors = useColors();
+    const styles = useStyles();
     return <LinearGradient colors={[colors.background, colors.background]} style={styles.loading}><Text style={styles.loadingTitle}>Wallet<Text style={styles.accent}>Flow</Text></Text><ActivityIndicator color={colors.primary} size="large" /><Text style={styles.loadingText}>Preparando tu espacio financiero…</Text></LinearGradient>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background }, content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
     loading: { flex: 1, alignItems: 'center', justifyContent: 'center' }, loadingTitle: { fontSize: 40, fontWeight: '800', color: colors.text, marginBottom: spacing.xl }, loadingText: { color: colors.textSecondary, marginTop: spacing.md },
     wallet: { width: '85%', maxWidth: 420, aspectRatio: 1, marginBottom: spacing.md }, title: { fontSize: 40, fontWeight: '800', color: colors.text }, accent: { color: colors.primary }, subtitle: { fontSize: 16, color: colors.text, marginTop: spacing.sm },
     form: { width: '100%', maxWidth: 340, marginTop: spacing.lg, alignItems: 'center' }, question: { color: colors.text, fontSize: 21, fontWeight: '700', textAlign: 'center', marginBottom: spacing.md }, input: { width: '100%', height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceLight, color: colors.text, paddingHorizontal: spacing.md, fontSize: 17 }, button: { width: '100%', maxWidth: 340, marginTop: spacing.lg, height: 52, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: colors.background, fontSize: 17, fontWeight: '800' },
-});
+}));

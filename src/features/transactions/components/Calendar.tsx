@@ -1,10 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, radius, spacing } from '@/theme';
 import { dateKey, dayLabel, localDate, monthLabel } from '../model';
-import { styles as shared } from './FinanceUI';
+import { useFinanceStyles } from './FinanceUI';
 
 export function MonthStepper({ month, onChange }: { month: string; onChange: (month: string) => void }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     function move(offset: number) {
         const date = localDate(`${month}-01`);
         date.setMonth(date.getMonth() + offset);
@@ -32,6 +35,8 @@ export function Calendar({ month, selected, onMonthChange, onSelect }: {
     onMonthChange: (month: string) => void;
     onSelect: (date: string) => void;
 }) {
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const first = localDate(`${month}-01`);
     const offset = (first.getDay() + 6) % 7;
     const last = new Date(first);
@@ -70,7 +75,7 @@ export function Calendar({ month, selected, onMonthChange, onSelect }: {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     month: { flex: 1, color: colors.text, fontSize: 16, fontWeight: '700', textAlign: 'center' },
     calendar: { padding: spacing.sm },
@@ -79,4 +84,4 @@ const styles = StyleSheet.create({
     cell: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
     active: { backgroundColor: colors.primary },
     activeText: { color: colors.background, fontWeight: '800' },
-});
+}));

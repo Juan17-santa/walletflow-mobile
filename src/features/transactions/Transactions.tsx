@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CalendarDays, ChevronDown } from 'lucide-react-native';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, radius, spacing } from '@/theme';
 import { MonthStepper } from './components/Calendar';
-import { Brand, FinanceButton, FinanceModal, FinancePage, FinanceTitle, TransactionStatus, styles as shared } from './components/FinanceUI';
+import { Brand, FinanceButton, FinanceModal, FinancePage, FinanceTitle, TransactionStatus, useFinanceStyles } from './components/FinanceUI';
 import { TransactionForm, type Editor } from './components/TransactionForm';
 import { TransactionRow } from './components/TransactionRow';
 import { dateKey, dayLabel, filterTransactions, groupTransactions, monthLabel, type TransactionType } from './model';
@@ -21,6 +21,9 @@ export default function Transactions() {
 }
 
 function TransactionHistory({ showAll }: { showAll: boolean }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const items = useTransactionStore((state) => state.items);
     const ready = useTransactionStore((state) => state.status === 'ready');
     const [month, setMonth] = useState<string | null>(() => showAll ? null : dateKey().slice(0, 7));
@@ -90,7 +93,7 @@ function TransactionHistory({ showAll }: { showAll: boolean }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     header: { paddingTop: spacing.md, paddingBottom: spacing.xs, gap: spacing.sm },
     month: { flex: 1, color: colors.text, fontSize: 16, fontWeight: '700' },
     filters: { flexDirection: 'row' },
@@ -101,4 +104,4 @@ const styles = StyleSheet.create({
     date: { color: colors.text, fontSize: 17, fontWeight: '800', marginTop: spacing.sm, marginBottom: spacing.sm },
     list: { paddingBottom: spacing.sm, gap: 0 },
     footer: { paddingVertical: spacing.sm },
-});
+}));

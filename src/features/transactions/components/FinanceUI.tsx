@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ChartNoAxesColumnIncreasing, Plus } from 'lucide-react-native';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, radius, spacing } from '@/theme';
 import { useTransactionStore } from '../store';
 
 export const amountTextProps = Platform.OS === 'web'
@@ -10,6 +10,7 @@ export const amountTextProps = Platform.OS === 'web'
     : { adjustsFontSizeToFit: true, numberOfLines: 1 };
 
 export function FinancePage({ children }: { children: ReactNode }) {
+    const styles = useFinanceStyles();
     const hydrate = useTransactionStore((state) => state.hydrate);
     useEffect(() => { void hydrate(); }, [hydrate]);
 
@@ -21,6 +22,8 @@ export function FinancePage({ children }: { children: ReactNode }) {
 }
 
 export function Brand() {
+    const colors = useColors();
+    const styles = useFinanceStyles();
     return (
         <View style={styles.row}>
             <ChartNoAxesColumnIncreasing color={colors.primary} size={28} strokeWidth={3} />
@@ -30,6 +33,7 @@ export function Brand() {
 }
 
 export function FinanceTitle({ title, subtitle }: { title: string; subtitle: string }) {
+    const styles = useFinanceStyles();
     return (
         <View style={styles.titleBlock}>
             <Text accessibilityRole="header" style={styles.title}>{title}</Text>
@@ -47,6 +51,8 @@ interface ButtonProps {
 }
 
 export function FinanceButton({ label, onPress, add, disabled, variant = 'primary' }: ButtonProps) {
+    const colors = useColors();
+    const styles = useFinanceStyles();
     return (
         <Pressable
             accessibilityRole="button"
@@ -70,6 +76,8 @@ export function FinanceButton({ label, onPress, add, disabled, variant = 'primar
 }
 
 export function TransactionStatus({ empty }: { empty: string }) {
+    const colors = useColors();
+    const styles = useFinanceStyles();
     const status = useTransactionStore((state) => state.status);
     const hydrate = useTransactionStore((state) => state.hydrate);
 
@@ -86,6 +94,7 @@ export function TransactionStatus({ empty }: { empty: string }) {
 }
 
 export function FinanceModal({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+    const styles = useFinanceStyles();
     return (
         <Modal transparent animationType="fade" onRequestClose={onClose}>
             <SafeAreaView style={styles.backdrop}>
@@ -100,7 +109,7 @@ export function FinanceModal({ children, onClose }: { children: ReactNode; onClo
     );
 }
 
-export const styles = StyleSheet.create({
+export const useFinanceStyles = themed(colors => StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.background },
     pageContent: { flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: spacing.md },
     brand: { color: colors.text, fontSize: 20, fontWeight: '800' },
@@ -122,4 +131,4 @@ export const styles = StyleSheet.create({
     backdrop: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.66)' },
     modalLayout: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.md },
     dialog: { width: '100%', maxWidth: 480, maxHeight: '100%', backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md },
-});
+}));

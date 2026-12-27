@@ -2,16 +2,19 @@ import { useCallback, useMemo, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowDownRight, ArrowUpRight, ChartNoAxesColumnIncreasing, Wallet } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, radius, spacing } from '@/theme';
 import { useUserStore } from '../profile/store';
 import { useReserved } from '../goals/store';
-import { amountTextProps, FinanceButton, FinancePage, TransactionStatus, styles as shared } from '../transactions/components/FinanceUI';
+import { amountTextProps, FinanceButton, FinancePage, TransactionStatus, useFinanceStyles } from '../transactions/components/FinanceUI';
 import { TransactionForm, type Editor } from '../transactions/components/TransactionForm';
 import { TransactionRow } from '../transactions/components/TransactionRow';
 import { dateKey, formatCOP, summarize } from '../transactions/model';
 import { useTransactionStore } from '../transactions/store';
 
 export default function Dashboard() {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const name = useUserStore((state) => state.name);
     const items = useTransactionStore((state) => state.items);
     const ready = useTransactionStore((state) => state.status === 'ready');
@@ -98,6 +101,9 @@ export default function Dashboard() {
 }
 
 function SummaryCard({ title, amount, expense }: { title: string; amount: number | null; expense?: boolean }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const Icon = expense ? ArrowDownRight : ArrowUpRight;
     return (
         <View style={[shared.card, styles.summaryCard]}>
@@ -108,9 +114,9 @@ function SummaryCard({ title, amount, expense }: { title: string; amount: number
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     content: { paddingVertical: 12, gap: 12 },
-    header: { backgroundColor: '#091C29', borderRadius: 16, padding: spacing.md, gap: 12, minHeight: 90 },
+    header: { backgroundColor: colors.header, borderRadius: 16, padding: spacing.md, gap: 12, minHeight: 90 },
     identity: { flex: 1, minWidth: 0, gap: spacing.sm },
     brand: { color: colors.text, fontSize: 18, fontWeight: '700' },
     greeting: { color: colors.text, fontSize: 15 },
@@ -120,7 +126,7 @@ const styles = StyleSheet.create({
     figure: { color: colors.text, fontSize: 16, fontWeight: '700' },
     balanceDetails: { flex: 1, minWidth: 0, gap: spacing.xs },
     balanceLabel: { color: colors.text, fontSize: 17, fontWeight: '700' },
-    balanceAmount: { color: '#FFFFFF', fontSize: 36, fontWeight: '800' },
+    balanceAmount: { color: colors.neutral, fontSize: 36, fontWeight: '800' },
     summary: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
     summaryCard: { flex: 1, minWidth: 0, padding: spacing.md, gap: spacing.xs },
     summaryAmount: { color: colors.text, fontSize: 21, fontWeight: '800' },
@@ -128,4 +134,4 @@ const styles = StyleSheet.create({
     sectionTitle: { flex: 1 },
     link: { minHeight: 44, justifyContent: 'center' },
     linkText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
-});
+}));

@@ -1,4 +1,4 @@
-import { colors } from '@/theme';
+import { dark as colors } from '@/theme';
 import { dateKey, localDate } from '../transactions/model';
 
 export const palette = {

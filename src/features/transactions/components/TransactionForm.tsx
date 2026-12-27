@@ -1,13 +1,14 @@
+import { usePreferences } from '../../settings/preferences';
 import { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, X } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, tint, radius, spacing } from '@/theme';
 import { categories, categoryIds, type CategoryId } from '../categories';
 import { dateKey, dayLabel, formatCOP, parseAmount, validateTransaction, type Transaction, type TransactionType } from '../model';
 import { useTransactionStore } from '../store';
 import { AmountInput } from './AmountInput';
 import { Calendar } from './Calendar';
-import { FinanceButton, FinanceModal, styles as shared } from './FinanceUI';
+import { FinanceButton, FinanceModal, useFinanceStyles } from './FinanceUI';
 
 export type Editor = 'new' | Transaction | null;
 
@@ -17,8 +18,12 @@ export function TransactionForm({ item, onClose }: { item: Editor; onClose: () =
 }
 
 function EditorForm({ item, onClose }: { item?: Transaction; onClose: () => void }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const save = useTransactionStore((state) => state.save);
     const remove = useTransactionStore((state) => state.remove);
+    const active = usePreferences(state => state.active);
     const [type, setType] = useState<TransactionType>(item?.type ?? 'expense');
     const [amount, setAmount] = useState(item ? String(item.amount) : '');
     const [category, setCategory] = useState<CategoryId | null>(item?.category ?? null);
@@ -121,14 +126,14 @@ function EditorForm({ item, onClose }: { item?: Transaction; onClose: () => void
                             </Pressable>
                             {picker === 'category' && (
                                 <View style={styles.options}>
-                                    {categoryIds.filter((id) => categories[id].type === type).map((id) => {
+                                    {categoryIds.filter((id) => categories[id].type === type && (active.includes(id) || id === item?.category)).map((id) => {
                                         const option = categories[id];
                                         const Icon = option.icon;
                                         return (
                                             <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: category === id }} disabled={busy}
                                                 onPress={() => { setCategory(id); setPicker(null); setError(''); }}
                                                 style={[shared.row, styles.category, category === id && styles.categorySelected]}>
-                                                <Icon size={18} color={option.color} />
+                                                <Icon size={18} color={tint(option.color, colors)} />
                                                 <Text style={shared.text}>{option.label}</Text>
                                             </Pressable>
                                         );
@@ -166,7 +171,7 @@ function EditorForm({ item, onClose }: { item?: Transaction; onClose: () => void
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     close: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
     fields: { gap: spacing.md },
@@ -178,4 +183,4 @@ const styles = StyleSheet.create({
     options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
     category: { backgroundColor: colors.surfaceLight, minHeight: 44, borderRadius: radius.sm, paddingHorizontal: spacing.sm },
     categorySelected: { borderColor: colors.primary, borderWidth: 1 },
-});
+}));

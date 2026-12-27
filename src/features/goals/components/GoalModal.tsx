@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { CircleCheck, X } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, tint, radius, spacing } from '@/theme';
 import { AmountInput } from '../../transactions/components/AmountInput';
 import { Calendar } from '../../transactions/components/Calendar';
-import { FinanceButton, FinanceModal, styles as ui } from '../../transactions/components/FinanceUI';
+import { FinanceButton, FinanceModal, useFinanceStyles } from '../../transactions/components/FinanceUI';
 import { dateKey, dayLabel, formatCOP, parseAmount } from '../../transactions/model';
 import { palette, saved, type Goal, type GoalDraft } from '../model';
 import { useGoalStore } from '../store';
@@ -19,6 +19,9 @@ export function GoalModal({ goal, free, onClose }: {
     free: number | null;
     onClose: () => void;
 }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
     const [mode, setMode] = useState<keyof typeof titles>(goal ? 'details' : 'edit');
     const [name, setName] = useState(goal?.name ?? '');
     const [target, setTarget] = useState(goal ? String(goal.target) : '');
@@ -69,7 +72,7 @@ export function GoalModal({ goal, free, onClose }: {
                 {goal && mode !== 'edit' && (
                     <View style={styles.group}>
                         <View style={ui.row}>
-                            <CircleCheck color={palette[goal.color]} size={22} />
+                            <CircleCheck color={tint(palette[goal.color], colors)} size={22} />
                             <Text style={[ui.heading, styles.flex]}>{goal.name}</Text>
                         </View>
                         <Text style={ui.text}>{formatCOP(current)} de {formatCOP(goal.target)}</Text>
@@ -106,7 +109,7 @@ export function GoalModal({ goal, free, onClose }: {
                                     <Pressable key={key} accessibilityRole="radio" accessibilityLabel={key}
                                         accessibilityState={{ checked: key === color }} disabled={busy} onPress={() => setColor(key)}
                                         style={[styles.touch, key === color && styles.selected]}>
-                                        <View style={[styles.swatch, { backgroundColor: palette[key] }]}>
+                                        <View style={[styles.swatch, { backgroundColor: tint(palette[key], colors) }]}>
                                             {key === color && <CircleCheck color={colors.background} size={20} />}
                                         </View>
                                     </Pressable>
@@ -167,7 +170,7 @@ export function GoalModal({ goal, free, onClose }: {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     flex: { flex: 1, minWidth: 0 },
     fields: { gap: 12, paddingBottom: spacing.sm },
     group: { gap: spacing.sm },
@@ -176,4 +179,4 @@ const styles = StyleSheet.create({
     selected: { borderWidth: 2, borderColor: colors.text },
     swatch: { width: 30, height: 30, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
     date: { justifyContent: 'center' },
-});
+}));

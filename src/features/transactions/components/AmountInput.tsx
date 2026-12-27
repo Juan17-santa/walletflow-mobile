@@ -1,7 +1,7 @@
 import { TextInput } from 'react-native';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 import { parseAmount } from '../model';
-import { styles as shared } from './FinanceUI';
+import { useFinanceStyles } from './FinanceUI';
 
 function displayAmount(value: string) {
     if (!/^\d+$/.test(value)) return value;
@@ -14,6 +14,8 @@ export function AmountInput({ amount, onChange, busy, label = 'Monto en COP' }: 
     busy: boolean;
     label?: string;
 }) {
+    const colors = useColors();
+    const shared = useFinanceStyles();
     return (
         <TextInput accessibilityLabel={label} inputMode="numeric" editable={!busy} value={displayAmount(amount)}
             onChangeText={(value) => {

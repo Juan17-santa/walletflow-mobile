@@ -1,20 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { colors, radius, spacing } from '@/theme';
-import { amountTextProps, styles as ui } from '../../transactions/components/FinanceUI';
+import { useColors, themed, tint, radius, spacing } from '@/theme';
+import { amountTextProps, useFinanceStyles } from '../../transactions/components/FinanceUI';
 import { formatCOP } from '../../transactions/model';
 import type { Period, Report } from '../model';
 
-const metrics = [
-    { key: 'income', label: 'Ingresos', color: colors.success },
-    { key: 'expense', label: 'Gastos', color: colors.error },
-] as const;
-
 function Dot({ color }: { color: string }) {
+    const styles = useStyles();
     return <View style={[styles.dot, { backgroundColor: color }]} />;
 }
 
 export function Comparison({ period, series }: { period: Period; series: Report['series'] }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
+    const metrics = [
+        { key: 'income', label: 'Ingresos', color: colors.success },
+        { key: 'expense', label: 'Gastos', color: colors.error },
+    ] as const;
     const peak = series.reduce((max, row) => Math.max(max, row.income, row.expense), 0);
     const annual = period === 'year';
     const title = { month: 'Por semana', year: 'Por mes', all: 'Por año' };
@@ -58,6 +61,9 @@ const circumference = 2 * Math.PI * 88;
 const percent = new Intl.NumberFormat('es-CO', { style: 'percent', maximumFractionDigits: 1 });
 
 export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'expense'>) {
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
     let angle = -90;
     return (
         <View style={[ui.card, ui.notice]}>
@@ -70,7 +76,7 @@ export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'exp
                                 const start = angle;
                                 angle += share * 360;
                                 return (
-                                    <Circle key={id} cx={100} cy={100} r={88} fill="none" stroke={color} strokeWidth={22}
+                                    <Circle key={id} cx={100} cy={100} r={88} fill="none" stroke={tint(color, colors)} strokeWidth={22}
                                         transform={`rotate(${start} 100 100)`}
                                         strokeDasharray={share === 1 ? undefined : [share * circumference, circumference]} />
                                 );
@@ -83,7 +89,7 @@ export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'exp
                     </View>
                     {breakdown.map(({ id, label, color, amount, share }) => (
                         <View key={id} style={[ui.row, styles.line]}>
-                            <Dot color={color} />
+                            <Dot color={tint(color, colors)} />
                             <View style={styles.flex}>
                                 <Text style={ui.text}>{label}</Text>
                                 <Text style={ui.muted}>{share < 0.0005 ? '< 0,1 %' : percent.format(share)}</Text>
@@ -97,7 +103,7 @@ export function Expenses({ breakdown, expense }: Pick<Report, 'breakdown' | 'exp
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     flex: { flex: 1, minWidth: 0 },
     dot: { width: 10, height: 10, borderRadius: radius.full },
     legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -114,4 +120,4 @@ const styles = StyleSheet.create({
     ring: { width: '100%', maxWidth: 220, aspectRatio: 1, alignSelf: 'center' },
     center: { position: 'absolute', left: '17%', right: '17%', top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', gap: spacing.xs },
     total: { width: '100%', textAlign: 'center', color: colors.text, fontSize: 18, fontWeight: '800' },
-});
+}));

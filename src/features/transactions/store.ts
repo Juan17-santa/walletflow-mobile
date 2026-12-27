@@ -1,3 +1,5 @@
+import { track } from '../settings/operations';
+import { usePreferences } from '../settings/preferences';
 import { create } from 'zustand';
 import { sortTransactions, validateTransaction, type Transaction, type TransactionDraft } from './model';
 import { readTransactions, writeTransactions } from './storage';
@@ -17,12 +19,12 @@ export const useTransactionStore = create<TransactionState>((set, get) => {
     let writes = Promise.resolve();
 
     function commit(update: (items: Transaction[]) => Transaction[]) {
-        const operation = writes.then(async () => {
+        const operation = track(() => writes.then(async () => {
             if (get().status !== 'ready') throw new Error('Los movimientos aún no están disponibles.');
             const items = update(get().items);
             await writeTransactions(items);
             set({ items });
-        });
+        }));
         writes = operation.catch(() => {});
         return operation;
     }
@@ -36,9 +38,9 @@ export const useTransactionStore = create<TransactionState>((set, get) => {
             if (get().status === 'ready') return Promise.resolve();
             if (hydration) return hydration;
             set({ status: 'loading' });
-            hydration = readTransactions()
+            hydration = track(() => readTransactions()
                 .then((items) => set({ items: sortTransactions(items), status: 'ready' }))
-                .catch(() => set({ status: 'error' }))
+                .catch(() => set({ status: 'error' })))
                 .finally(() => { hydration = undefined; });
             return hydration;
         },
@@ -49,6 +51,9 @@ export const useTransactionStore = create<TransactionState>((set, get) => {
             const timestamp = new Date().toISOString();
             const previous = id ? items.find((item) => item.id === id) : undefined;
             if (id && !previous) throw new Error('El movimiento ya no existe.');
+            if (previous?.category !== draft.category && !usePreferences.getState().active.includes(draft.category)) {
+                throw new Error('Selecciona una categoría activa.');
+            }
 
             let newId = previous?.id ?? Date.now().toString(36);
             if (!previous) {

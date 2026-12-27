@@ -1,3 +1,4 @@
+import { track } from '../settings/operations';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { dateKey, summarize } from '../transactions/model';
@@ -27,12 +28,12 @@ export const useGoalStore = create<GoalState>((set, get) => {
     let writes = Promise.resolve();
 
     function commit(update: (goals: Goal[]) => Goal[]) {
-        const operation = writes.then(async () => {
+        const operation = track(() => writes.then(async () => {
             if (get().status !== 'ready') throw new Error('Las metas aún no están disponibles.');
             const goals = update(get().goals);
             await writeGoals(goals).catch(() => { throw new Error('No se pudo guardar. Inténtalo de nuevo.'); });
             set({ goals });
-        });
+        }));
         writes = operation.catch(() => {});
         return operation;
     }
@@ -44,8 +45,8 @@ export const useGoalStore = create<GoalState>((set, get) => {
             if (get().status === 'ready') return Promise.resolve();
             if (hydration) return hydration;
             set({ status: 'loading' });
-            hydration = readGoals().then(goals => set({ goals, status: 'ready' }))
-                .catch(() => set({ status: 'error' }))
+            hydration = track(() => readGoals().then(goals => set({ goals, status: 'ready' }))
+                .catch(() => set({ status: 'error' })))
                 .finally(() => { hydration = undefined; });
             return hydration;
         },

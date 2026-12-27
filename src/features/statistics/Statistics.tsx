@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, radius, spacing } from '@/theme';
 import { MonthStepper } from '../transactions/components/Calendar';
-import { amountTextProps, Brand, FinancePage, FinanceTitle, TransactionStatus, styles as ui } from '../transactions/components/FinanceUI';
+import { amountTextProps, Brand, FinancePage, FinanceTitle, TransactionStatus, useFinanceStyles } from '../transactions/components/FinanceUI';
 import { dateKey, formatCOP } from '../transactions/model';
 import { useTransactionStore } from '../transactions/store';
 import { Comparison, Expenses } from './components/Charts';
 import { periods, statistics, type Period } from './model';
 
 export default function Statistics() {
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
     const items = useTransactionStore(state => state.items);
     const ready = useTransactionStore(state => state.status === 'ready');
     const [period, setPeriod] = useState<Period>('month');
@@ -72,6 +75,9 @@ export default function Statistics() {
 }
 
 function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
     return (
         <View style={styles.figure}>
             <Text style={ui.muted}>{label}</Text>
@@ -80,7 +86,7 @@ function Figure({ label, value, color }: { label: string; value: string; color?:
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     content: { gap: 12, paddingVertical: spacing.md },
     selector: { flexDirection: 'row', padding: spacing.xs },
     option: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: radius.sm },
@@ -94,4 +100,4 @@ const styles = StyleSheet.create({
     split: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: spacing.sm, alignItems: 'flex-start' },
     figure: { flex: 1, minWidth: 0, gap: spacing.xs },
     number: { fontWeight: '800', fontSize: 18 },
-});
+}));

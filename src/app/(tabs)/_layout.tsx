@@ -7,13 +7,14 @@ import {
     CircleCheck,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../theme';
+import { useColors } from '../../theme';
 
 export const unstable_settings = {
     anchor: 'dashboard',
 };
 
 export default function TabsLayout() {
+    const colors = useColors();
     const insets = useSafeAreaInsets();
 
     return (

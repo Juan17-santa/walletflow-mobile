@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CircleCheck, ChevronRight } from 'lucide-react-native';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
-import { amountTextProps, Brand, FinanceButton, FinancePage, FinanceTitle, styles as ui } from '../transactions/components/FinanceUI';
+import { useColors, themed, tint, radius, spacing } from '@/theme';
+import { amountTextProps, Brand, FinanceButton, FinancePage, FinanceTitle, useFinanceStyles } from '../transactions/components/FinanceUI';
 import { dateKey, dayLabel, formatCOP, summarize } from '../transactions/model';
 import { useTransactionStore } from '../transactions/store';
 import { palette, saved, type Goal } from './model';
@@ -10,6 +10,8 @@ import { useGoalStore, useReserved } from './store';
 import { GoalModal } from './components/GoalModal';
 
 export default function Goals() {
+    const styles = useStyles();
+    const ui = useFinanceStyles();
     const goals = useGoalStore(state => state.goals);
     const status = useGoalStore(state => state.status);
     const retry = useGoalStore(state => state.hydrate);
@@ -59,7 +61,10 @@ export default function Goals() {
 }
 
 function GoalCard({ goal, onPress }: { goal: Goal; onPress: () => void }) {
-    const color = palette[goal.color];
+    const colors = useColors();
+    const styles = useStyles();
+    const ui = useFinanceStyles();
+    const color = tint(palette[goal.color], colors);
     const amount = saved(goal);
     const complete = amount === goal.target;
     const percent = complete ? 100 : Math.min(99, Math.floor(amount / goal.target * 100));
@@ -87,7 +92,7 @@ function GoalCard({ goal, onPress }: { goal: Goal; onPress: () => void }) {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     list: { paddingVertical: spacing.md, gap: 12 },
     header: { gap: 12 },
     total: { backgroundColor: colors.surfaceLight, borderRadius: radius.lg },
@@ -97,4 +102,4 @@ const styles = StyleSheet.create({
     track: { height: 8, borderRadius: radius.full, backgroundColor: colors.border },
     fill: { height: '100%', borderRadius: radius.full },
     footer: { paddingVertical: spacing.sm },
-});
+}));

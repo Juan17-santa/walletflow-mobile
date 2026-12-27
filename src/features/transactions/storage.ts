@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Transaction } from './model';
 
-const TRANSACTIONS_KEY = '@walletflow/transactions';
+export const TRANSACTIONS_KEY = '@walletflow/transactions';
 
 export async function readTransactions(): Promise<Transaction[]> {
     const value = await AsyncStorage.getItem(TRANSACTIONS_KEY);

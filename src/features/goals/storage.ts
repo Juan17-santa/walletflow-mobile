@@ -1,10 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { checkGoal, saved, type Goal } from './model';
 
-const KEY = '@walletflow/goals';
+export const GOALS_KEY = '@walletflow/goals';
 
 export async function readGoals(): Promise<Goal[]> {
-    const raw = await AsyncStorage.getItem(KEY);
+    const raw = await AsyncStorage.getItem(GOALS_KEY);
     if (raw === null) return [];
     const goals: Goal[] = JSON.parse(raw);
     if (!Array.isArray(goals)) throw new Error('Formato de metas inválido.');
@@ -19,5 +19,5 @@ export async function readGoals(): Promise<Goal[]> {
 }
 
 export function writeGoals(goals: Goal[]) {
-    return AsyncStorage.setItem(KEY, JSON.stringify(goals));
+    return AsyncStorage.setItem(GOALS_KEY, JSON.stringify(goals));
 }

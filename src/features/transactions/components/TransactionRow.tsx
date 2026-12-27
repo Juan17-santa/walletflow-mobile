@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { useColors, themed, tint, radius, spacing } from '@/theme';
 import { categories } from '../categories';
 import { dayLabel, formatCOP, type Transaction } from '../model';
-import { amountTextProps, styles as shared } from './FinanceUI';
+import { amountTextProps, useFinanceStyles } from './FinanceUI';
 
 export function TransactionRow({ item, first, last, showDate, onPress }: {
     item: Transaction;
@@ -11,6 +11,9 @@ export function TransactionRow({ item, first, last, showDate, onPress }: {
     last: boolean;
     onPress: () => void;
 }) {
+    const colors = useColors();
+    const styles = useStyles();
+    const shared = useFinanceStyles();
     const category = categories[item.category];
     const Icon = category.icon;
     const amount = `${item.type === 'income' ? '+' : '−'}${formatCOP(item.amount)}`;
@@ -26,7 +29,7 @@ export function TransactionRow({ item, first, last, showDate, onPress }: {
             ]}
         >
             <View style={[styles.icon, { backgroundColor: `${category.color}28` }]}>
-                <Icon size={21} color={category.color} />
+                <Icon size={21} color={tint(category.color, colors)} />
             </View>
             <View style={styles.details}>
                 <Text numberOfLines={1} style={styles.label}>{item.description || category.label}</Text>
@@ -38,7 +41,7 @@ export function TransactionRow({ item, first, last, showDate, onPress }: {
     );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(colors => StyleSheet.create({
     row: { minHeight: 61, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderTopWidth: 0, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
     first: { borderTopWidth: 1, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
     last: { borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md },
@@ -47,4 +50,4 @@ const styles = StyleSheet.create({
     date: { color: colors.textSecondary, fontSize: 13 },
     label: { color: colors.text, fontSize: 16, fontWeight: '600' },
     amount: { color: colors.text, fontSize: 15, fontWeight: '700', maxWidth: '49%', textAlign: 'right' },
-});
+}));
