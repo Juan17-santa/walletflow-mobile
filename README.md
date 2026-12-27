@@ -21,12 +21,14 @@ WalletFlow es una aplicación de finanzas personales para Android que permite re
 
 ## Descarga para Android
 
-> [!IMPORTANT]
-> **WalletFlow v1.0.0 · Publicación pendiente**
->
-> El APK estará disponible cuando se publique el primer lanzamiento en GitHub. Hasta entonces, el enlace puede devolver un error 404.
->
-> **[Descargar WalletFlow para Android (.apk)](https://github.com/Juan17-santa/walletflow-mobile/releases/latest/download/walletflow.apk)** · [Ver lanzamientos](https://github.com/Juan17-santa/walletflow-mobile/releases)
+**WalletFlow v1.0.0**
+
+Descarga la aplicación e instálala directamente en tu dispositivo
+Android, sin necesidad de Expo Go.
+
+**[Descargar WalletFlow (.apk)](https://github.com/Juan17-santa/walletflow-mobile/releases/latest/download/walletflow.apk)**
+
+[Consultar todos los lanzamientos](https://github.com/Juan17-santa/walletflow-mobile/releases)
 
 ## Funcionalidades
 
