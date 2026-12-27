@@ -85,6 +85,7 @@ walletflow-mobile/
 │   │   └── transactions/   Movimientos, catálogo y componentes compartidos
 │   └── theme/              Paletas, espaciado y estilos por tema
 ├── app.json                Configuración de Expo
+├── eas.json                Configuración de compilaciones EAS
 ├── package.json            Dependencias y comandos
 └── tsconfig.json           Configuración de TypeScript
 ```
@@ -127,9 +128,12 @@ Desde la raíz del proyecto, ejecuta estas comprobaciones antes de integrar camb
 ```bash
 npx expo lint
 npx tsc --noEmit
+npx expo-doctor
 ```
 
-La primera revisa las reglas de ESLint. La segunda comprueba los tipos sin generar archivos JavaScript.
+- **ESLint:** análisis estático del código.
+- **TypeScript:** comprobación de tipos.
+- **Expo Doctor:** diagnóstico de configuración y compatibilidad.
 
 ## Almacenamiento local y privacidad
 
@@ -175,36 +179,6 @@ un código de confirmación.
 La sincronización entre dispositivos y las opciones de respaldo
 podrán evaluarse para futuras versiones.
 
-WalletFlow utiliza AsyncStorage para conservar cuatro conjuntos de datos en el dispositivo.
-
-| Clave | Contenido |
-| --- | --- |
-| `@walletflow/name` | Nombre utilizado en el saludo. |
-| `@walletflow/transactions` | Ingresos y gastos con sus montos, fechas, categorías y descripciones. |
-| `@walletflow/goals` | Metas e historial de aportes y retiros. |
-| `@walletflow/preferences` | Tema y categorías activas. |
-
-WalletFlow v1.0.0 funciona sin conexión a internet y no requiere
-crear una cuenta. Toda la información financiera y las preferencias
-se almacenan localmente en el dispositivo.
-
-Esta primera versión no incluye:
-- Registro ni autenticación de usuarios.
-- Almacenamiento en servidores.
-- Sincronización entre dispositivos.
-- Exportación o importación de datos.
-- Copias de seguridad propias de la aplicación.
-
-> [!WARNING]
-> Si cambias de dispositivo, desinstalas WalletFlow o eliminas sus
-> datos, no podrás recuperar el historial mediante la aplicación.
-> Una nueva instalación comenzará desde cero.
-
-La sincronización y las opciones de respaldo podrán evaluarse
-para futuras versiones.
-
-En **Ajustes → Zona de peligro → Restablecer aplicación** puedes eliminar los datos locales de WalletFlow. La aplicación solicita un código de confirmación antes de borrar sus cuatro claves. Si desinstalas la aplicación o borras sus datos desde Android, podrías perder el historial.
-
 ## Flujo de trabajo con Git
 
 | Rama | Propósito |
@@ -212,7 +186,12 @@ En **Ajustes → Zona de peligro → Restablecer aplicación** puedes eliminar l
 | `main` | Versiones estables destinadas a publicación. |
 | `develop` | Desarrollo e integración de funcionalidades y correcciones. |
 
-Los cambios se trabajan en `develop`. Antes de incorporarlos a `main`, se revisan con ESLint y TypeScript y se prueban manualmente en Android. El primer lanzamiento público está previsto como `v1.0.0`.
+Los cambios se trabajan en `develop`. Antes de incorporarlos
+a `main`, se revisan con ESLint, TypeScript y Expo Doctor,
+y se prueban manualmente en Android.
+
+La versión inicial está identificada como `v1.0.0`.
+Las versiones estables se distribuyen mediante GitHub Releases.
 
 ## Autor
 
