@@ -1,18 +1,40 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useEffect } from 'react';
+import { Text, View } from 'react-native';
+import { usePreferences } from '@/features/settings/preferences';
+import { FinanceButton, useFinanceStyles } from '@/features/transactions/components/FinanceUI';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useColors } from '../theme';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+    const colors = useColors();
+    const ui = useFinanceStyles();
+    const { mode, status, hydrate } = usePreferences();
+    useEffect(() => { void hydrate(); }, [hydrate]);
 
-SplashScreen.preventAutoHideAsync();
+    if (status === 'loading') return null;
+    if (status === 'error') {
+        return (
+            <View style={[ui.page, ui.notice, { justifyContent: 'center' }]}>
+                <Text style={ui.text}>No se pudieron cargar las preferencias.</Text>
+                <FinanceButton label="Reintentar" onPress={() => void hydrate()} />
+            </View>
+        );
+    }
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+    return (
+        <>
+            <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                    contentStyle: {
+                        backgroundColor: colors.background,
+                    },
+                    animation: 'fade',
+                }}
+            />
+        </>
+    );
 }
